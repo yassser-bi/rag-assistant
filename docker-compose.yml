@@ -1,0 +1,48 @@
+services:
+  db:
+    image: postgres:16
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
+      POSTGRES_DB: ${POSTGRES_DB}
+    ports:
+      - "15432:5432"
+    volumes:
+      - pg-data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER} -d ${POSTGRES_DB}"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+
+  api:
+    build: .
+    ports:
+      - "9000:8000"
+    env_file: .env
+    environment:
+      # Depuis un conteneur, "localhost" = le conteneur lui-même
+      OLLAMA_BASE_URL: http://host.docker.internal:11434
+      # La base est jointe par le NOM du service (db) et son port INTERNE (5432)
+      DATABASE_URL: postgresql+psycopg://${POSTGRES_USER}:${POSTGRES_PASSWORD}@db:5432/${POSTGRES_DB}
+      # Origines autorisées : le frontend Docker (18080) et le serveur de dev Vite (5173)
+      CORS_ORIGINS: '["http://localhost:18080", "http://localhost:5173"]'
+    depends_on:
+      db:
+        condition: service_healthy
+    volumes:
+      - rag-storage:/app/storage
+
+  frontend:
+    build:
+      context: ./frontend
+      args:
+        VITE_API_URL: http://localhost:9000
+    ports:
+      - "18080:80"
+    depends_on:
+      - api
+
+volumes:
+  rag-storage:
+  pg-data:

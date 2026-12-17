@@ -1,0 +1,5 @@
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["."]
+# Les faux embeddings des tests donnent des scores hors [0, 1] : avertissement attendu, on le masque
+filterwarnings = ["ignore:Relevance scores must be between 0 and 1:UserWarning"]

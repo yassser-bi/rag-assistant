@@ -1,0 +1,19 @@
+# API
+fastapi>=0.115
+uvicorn[standard]>=0.30
+python-multipart>=0.0.9
+pydantic-settings>=2.4
+
+# RAG
+langchain-core>=1.0
+langchain-text-splitters>=1.0
+langchain-ollama>=1.0
+langchain-chroma>=1.0
+pypdf>=5.0
+
+# Authentification
+sqlalchemy>=2.0
+psycopg[binary]>=3.2
+pwdlib[argon2]>=0.2
+pyjwt>=2.8
+email-validator>=2.0
